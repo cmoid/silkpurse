@@ -328,7 +328,9 @@ function setupContext(appName, cb) {
         "  ERLBUTT_SECRET  path to erlbutt's secret (ssb-keys JSON)\n" +
         "  ERLBUTT_ADDR    host:port of its listener " +
         "(default 127.0.0.1:8008)\n" +
-        "  ERLBUTT_SHS     its network id / caps.shs, if not the default\n\n" +
+        "  ERLBUTT_SHS     its network id / caps.shs, if not the default\n" +
+        "  ERLBUTT_SOCKET  its local socket, instead of ERLBUTT_ADDR " +
+        "(optional)\n\n" +
         "An app launched from Finder inherits no shell environment, so a " +
         "packaged build needs the config file.",
     );
@@ -359,7 +361,11 @@ function setupContext(appName, cb) {
 
   const ek = ssbConfig.keys;
   const epub = ek.id.slice(1).replace(`.${ek.curve}`, "");
-  ssbConfig.remote = `net:${erlbutt.addr}~shs:${epub}`;
+  // The local socket when configured (no handshake: lib/erlbutt-config.js),
+  // else erlbutt's TCP listener with the secret handshake.
+  ssbConfig.remote = erlbutt.socket
+    ? `unix:${erlbutt.socket}~noauth`
+    : `net:${erlbutt.addr}~shs:${epub}`;
   if (erlbutt.shs) {
     ssbConfig.caps = extend(ssbConfig.caps, { shs: erlbutt.shs });
   }
